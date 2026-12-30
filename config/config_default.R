@@ -1,5 +1,5 @@
 # ==============================================================================
-# config_default.R -- the published GA-BRN analysis
+# config_default.R -- the GA-BRN analysis
 #
 # Copy this file, change what you need and point the run scripts at the copy:
 #   Rscript scripts/04_run_scenario_I.R config/my_config.R
@@ -20,12 +20,12 @@ cfg <- list(
 
   # ---- cross-validation ---------------------------------------------------
   schemes       = c("CV1", "CV2"),  # CV1 = untested lines, CV2 = sparse testing
-  test_fraction = 0.10,
+  test_fraction = 0.20,   # 80 % of the data train, 20 % are masked and predicted
   n_rep         = 100,
   seed_base     = 0L,               # replicate j uses set.seed(seed_base + j)
 
   # ---- association scan ---------------------------------------------------
-  gwas_backend = "blink",   # "blink" (published; needs GAPIT) | "glm_pc" | "none"
+  gwas_backend = "blink",   # "blink" (needs GAPIT) | "glm_pc" | "none"
   gwas_n_pc    = 3,
   top_k        = 10,        # peak markers taken as the GWAS output
   one_peak_per_chromosome = FALSE,
@@ -41,8 +41,8 @@ cfg <- list(
   models = c("M1", "M2", "M3"),
 
   # ---- Gibbs sampler ------------------------------------------------------
-  nIter  = 12000,   # the published runs used 1000 with a burn-in of 100, which
-  burnIn = 2000,    # is too short to trust; see README "MCMC length"
+  nIter  = 20000,
+  burnIn = 2000,
   thin   = 5,
 
   # ---- metrics ------------------------------------------------------------

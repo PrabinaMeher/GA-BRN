@@ -72,7 +72,7 @@ gwas_glm_pc <- function(y, M, n_pc = 3, maf_min = 0.05) {
 
 #' Association scan with BLINK through GAPIT
 #'
-#' This is the scan used in the published analysis. GAPIT is not on CRAN; see
+#' This is the scan used in the study. GAPIT is not on CRAN; see
 #' scripts/00_install_dependencies.R. GAPIT writes into the working directory,
 #' so the call is made inside a temporary folder and the files are discarded.
 gwas_blink <- function(y, M, GM, n_pc = 3, maf_min = 0.05) {
@@ -122,12 +122,11 @@ run_gwas <- function(y, M, GM, backend = c("glm_pc", "blink", "none"),
 #' Split a ranked marker list into the top-k peak markers and the remainder
 #'
 #' @param ranked data.frame from run_gwas, ordered by p-value
-#' @param top_k number of peak markers treated as the GWAS output (10 in the
-#'   published analysis)
+#' @param top_k number of peak markers treated as the GWAS output
 #' @param one_per_chromosome if TRUE, keep only the most significant marker per
 #'   chromosome before taking the top k, so the k peaks are not k markers in one
 #'   linkage block. BLINK already removes markers in strong LD with a peak, so
-#'   the default follows the published pipeline and leaves this off.
+#'   this is off by default.
 split_peaks <- function(ranked, GM, top_k = 10, one_per_chromosome = FALSE) {
   r <- ranked
   if (one_per_chromosome) {

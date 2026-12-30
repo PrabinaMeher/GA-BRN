@@ -1,6 +1,6 @@
 # ==============================================================================
 # run_all.R -- the whole analysis, in order
-#   Rscript run_all.R                       # the published settings
+#   Rscript run_all.R                       # the settings of the study
 #   Rscript run_all.R config/config_example.R   # the small bundled example
 # ==============================================================================
 args <- commandArgs(trailingOnly = TRUE)

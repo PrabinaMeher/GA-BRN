@@ -2,11 +2,11 @@
 # config_example.R -- the small bundled test data set
 #
 # Runs the whole pipeline end to end in a few minutes on a laptop, so that the
-# code can be checked before the full analysis is launched. The numbers it
-# produces are NOT the results of the paper: the example data are simulated.
+# code can be checked before the full analysis is launched. The example data
+# are simulated, so its numbers describe nothing but the example.
 # ==============================================================================
 
-source("config/config_default.R")   # start from the published settings
+source("config/config_default.R")   # start from the settings of the study
 
 cfg$pheno_file <- "data/example/pheno_example.txt"
 cfg$geno_file  <- "data/example/geno_example.txt"

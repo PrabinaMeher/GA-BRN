@@ -35,9 +35,9 @@ decomposes exactly:
 ```
 
 `scripts/07_summarise_metrics.R` writes that decomposition to
-`results/gain_decomposition.csv`. In the published analysis almost all of the
-gain came from the first term, which is why Scenario III is reported alongside
-Scenario II rather than as an afterthought.
+`results/gain_decomposition.csv`. Reporting the two components separately is
+the point of running Scenario III alongside Scenario II: they have different
+breeding implications, and only the decomposition tells them apart.
 
 ## 2. Models
 
@@ -58,10 +58,12 @@ unshrunk fixed effect.
 
 ## 3. Cross-validation
 
-* **CV1** — a random 10 % of the **lines** is drawn and all of their records are
-  masked: prediction of lines never evaluated in the field.
-* **CV2** — a random 10 % of the **records** is drawn within each environment:
+* **CV1** — a random 20 % of the **lines** is drawn and all of their records are
+  masked: prediction of lines never evaluated in the field. The remaining 80 %
+  of the lines train the model.
+* **CV2** — a random 20 % of the **records** is drawn within each environment:
   sparse testing, where a line is usually observed in the other environments.
+  Again 80 % of the records train the model.
 
 100 replicates by default. Replicate *j* draws its partition from
 `set.seed(seed_base + j)`, independently of scenario, marker density and model,
@@ -149,7 +151,7 @@ Rscript tests/test_no_leakage.R                    # the scan never sees the tes
 Rscript data/example/make_example_data.R           # build the hypothetical test data
 Rscript run_all.R config/config_example.R          # whole pipeline, a few minutes
 
-Rscript run_all.R                                  # the published analysis
+Rscript run_all.R                                  # the full analysis
 ```
 
 Or step by step, each script taking the configuration file as its only argument:
@@ -195,13 +197,14 @@ Everything is in `config/config_default.R`. The settings most often changed:
 cfg$densities    <- c(500, 1000, 2000, 3000, 5000)  # markers in the relationship matrix
 cfg$top_k        <- 10                              # peak markers taken as the GWAS output
 cfg$gwas_backend <- "blink"                         # "blink" | "glm_pc" | "none"
-cfg$n_rep        <- 100
-cfg$schemes      <- c("CV1", "CV2")
-cfg$models       <- c("M1", "M2", "M3")
-cfg$nIter        <- 12000; cfg$burnIn <- 2000
+cfg$n_rep         <- 100
+cfg$test_fraction <- 0.20                           # 80 % train, 20 % test
+cfg$schemes       <- c("CV1", "CV2")
+cfg$models        <- c("M1", "M2", "M3")
+cfg$nIter         <- 20000; cfg$burnIn <- 2000
 ```
 
-**Association backends.** `blink` reproduces the published scan and needs GAPIT,
+**Association backends.** `blink` is the scan used in the study and needs GAPIT,
 which is not on CRAN (`scripts/00_install_dependencies.R` prints the two install
 routes). `glm_pc` is a dependency-free scan built into `R/utils_gwas.R`: every
 marker tested in a fixed-effect model corrected by three principal components.
@@ -211,12 +214,10 @@ be installed. `none` ranks the markers at random and gives the permutation
 control: if a scenario still beats Scenario I with a random ranking, the gain
 came from the number of markers and not from the association information.
 
-**MCMC length.** The default is 12,000 iterations with a burn-in of 2,000 and
-thinning of 5. The runs behind the paper used 1,000 iterations with a burn-in of
-100, which is too short for the variance components of a four-kernel model to be
-trusted; anyone reproducing the analysis should use the longer chain and report
-it. `BGLR` writes the sampled variance components to the files named by
-`saveAt`, which is how the chains can be inspected.
+**MCMC length.** The Gibbs sampler runs for 20,000 iterations with a burn-in of
+2,000 and thinning of 5. `BGLR` writes the sampled variance components to the
+files named by `saveAt`, so the chains can be inspected if a longer run is ever
+needed.
 
 ## 8. Run time
 
@@ -244,7 +245,7 @@ R/              utils_io.R        reading, checking, aligning the input files
                 utils_kernels.R   reaction-norm kernels, BGLR linear predictors
                 run_scenario.R    the engine: one replicate, one scenario
                 setup.R           configuration, data loading, parallel driver
-config/         config_default.R  the published analysis
+config/         config_default.R  the settings of the study
                 config_example.R  the bundled example
 scripts/        00-07             install, BLUEs, QC, GWAS, the three scenarios,
                                   summaries

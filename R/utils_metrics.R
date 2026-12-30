@@ -35,7 +35,7 @@ bias_slope <- function(obs, pred) {
 #' @param pred predicted trait values on the same scale
 #' @param k size of the selected fraction
 #' @param gain_fun function turning an observed trait value into a gain;
-#'   the default 1 - y is the transformation used in the published analysis
+#'   the default 1 - y is the transformation used for this trait
 ndcg_at_k <- function(obs, pred, k = 10, gain_fun = function(y) 1 - y) {
   ok <- is.finite(obs) & is.finite(pred)
   obs <- obs[ok]; pred <- pred[ok]

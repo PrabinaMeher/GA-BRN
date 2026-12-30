@@ -23,10 +23,12 @@ ok(length(intersect(names(bl), p1$test_lines)) == 0,
    "CV1: no test line receives a training BLUE, so none can enter the scan")
 
 p2 <- make_partition(Y, "CV2", rep_id = 3)
-ok(length(p2$test_idx) == 3 * round(0.10 * length(lines)),
-   "CV2: 10 % of the records are masked in each environment")
-ok(all(table(Y$Environment[p2$test_idx]) == round(0.10 * length(lines))),
+ok(length(p2$test_idx) == 3 * round(0.20 * length(lines)),
+   "CV2: 20 % of the records are masked in each environment")
+ok(all(table(Y$Environment[p2$test_idx]) == round(0.20 * length(lines))),
    "CV2: the masked records are spread evenly over the environments")
+ok(length(p1$test_lines) == round(0.20 * length(lines)),
+   "CV1: 20 % of the lines are masked, so 80 % remain for training")
 
 # the partition of a replicate must not depend on the scenario or the density
 ok(identical(make_partition(Y, "CV1", 5)$test_idx, make_partition(Y, "CV1", 5)$test_idx),

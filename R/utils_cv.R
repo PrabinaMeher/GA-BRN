@@ -15,7 +15,7 @@
 #' every model. Scenario comparisons are therefore paired by replicate, which
 #' is what the paired t-test in `07_summarise_metrics.R` assumes.
 make_partition <- function(Y, scheme = c("CV1", "CV2"), rep_id = 1L,
-                           test_fraction = 0.10, seed_base = 0L) {
+                           test_fraction = 0.20, seed_base = 0L) {
   scheme <- match.arg(scheme)
   set.seed(seed_base + rep_id)          # same convention as the original scripts
   if (scheme == "CV1") {

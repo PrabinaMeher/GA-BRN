@@ -55,8 +55,8 @@ qc_markers <- function(M, maf_min = 0.05, marker_call_min = 0.80,
 
 #' Genomic relationship matrix (VanRaden method 1)
 #'
-#' Uses rrBLUP::A.mat when available -- that is what the published analysis
-#' used -- and otherwise an equivalent base-R implementation. Allele frequencies
+#' Uses rrBLUP::A.mat when available, and otherwise an equivalent base-R
+#' implementation. Allele frequencies
 #' are always computed from the matrix that is passed in, so when this is called
 #' on a training set only, no test-set information enters the matrix.
 #'
