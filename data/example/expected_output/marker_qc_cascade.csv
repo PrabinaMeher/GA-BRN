@@ -1,0 +1,7 @@
+"step","markers","lines"
+"input",1200,200
+"line call rate >= 0.80",1200,200
+"marker call rate >= 0.80",1200,200
+"MAF >= 0.05",1199,200
+"polymorphic",1199,200
+"mean-imputed (0 calls)",1199,200

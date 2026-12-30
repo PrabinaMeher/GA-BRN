@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite both the software and the article."
+title: "GA-BRN: GWAS-assisted Bayesian reaction norm genomic prediction of spot blotch resistance in wheat"
+abstract: >
+  R implementation of three routes for carrying genome-wide association output
+  into a Bayesian reaction norm prediction model, with within-training-set
+  re-estimation of the association scan, CV1 and CV2 cross-validation, and
+  PCC, RMSE and NDCG@10 metrics.
+type: software
+authors:
+  - family-names: "ADD FAMILY NAME"
+    given-names: "ADD GIVEN NAME"
+    orcid: "https://orcid.org/0000-0000-0000-0000"
+license: MIT
+repository-code: "https://github.com/ORGANISATION/ga-brn-spot-blotch"
+version: "1.0.0"
+date-released: "2026-12-30"
+keywords:
+  - genomic prediction
+  - genome-wide association study
+  - reaction norm
+  - spot blotch
+  - Bipolaris sorokiniana
+  - wheat

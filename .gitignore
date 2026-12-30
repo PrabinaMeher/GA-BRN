@@ -1,0 +1,13 @@
+results/
+figures/
+*.Rproj.user
+.Rhistory
+.RData
+.Rapp.history
+*.out
+*.dat
+.DS_Store
+# large input data are not redistributed here; see data/README.md
+data/*.txt
+!data/example/*.txt
+!data/example/expected_output/*
