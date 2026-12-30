@@ -36,11 +36,26 @@ adjust_for_dthd      <- TRUE
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
 raw <- read.csv(raw_file, stringsAsFactors = FALSE)
-if (convert_double_digit) raw$Severity <- (raw$D1 / 9) * (raw$D2 / 9) * 100
+
+# Severity in percent. If the file carries the double-digit score instead, the
+# first digit D1 is the height the disease has reached on the plant and the
+# second D2 its severity on the affected leaves, so that
+#   S = (D1 / 9) * (D2 / 9) * 100
+if (convert_double_digit || !"Severity" %in% names(raw)) {
+  if (!all(c("D1", "D2") %in% names(raw)))
+    stop("The raw file needs either a Severity column or the D1 and D2 columns.")
+  raw$Severity <- (raw$D1 / 9) * (raw$D2 / 9) * 100
+}
 
 # ---- 1. AUDPC and relative AUDPC per plot ------------------------------------
-to_days <- function(x) if (is.numeric(x)) x else as.numeric(as.Date(x) - min(as.Date(x)))
-raw$day <- ave(raw$Date, raw$Environment, FUN = to_days)
+# Scoring dates become days counted from the first scoring of that environment,
+# so environments whose windows differ in length stay comparable.
+to_days <- function(x) {
+  if (is.numeric(x)) x - min(x, na.rm = TRUE)
+  else as.numeric(as.Date(x) - min(as.Date(x), na.rm = TRUE))
+}
+raw$day <- unsplit(lapply(split(raw$Date, raw$Environment), to_days),
+                   raw$Environment)
 
 audpc_one <- function(d) {
   d <- d[order(d$day), ]
@@ -64,23 +79,56 @@ plots <- do.call(rbind, lapply(split(raw, plot_key), function(d) {
 rownames(plots) <- NULL
 
 # ---- 2. Bed adjustment through the repeated check -----------------------------
-# In an augmented design the test lines are unreplicated, so the bed effect is
-# estimated from the check, which is present in every bed, and subtracted.
+# In an augmented design the test lines are unreplicated, so the bed effect has
+# to come from the check, which appears in every bed.
+#
+# The check value of a bed is not the bed effect: it is the bed effect plus the
+# plot error of that one check plot. With a single check plot per bed the two
+# cannot be separated, and subtracting the raw check deviation can easily put in
+# more noise than it takes out. What is subtracted here is therefore a shrunk
+# estimate,
+#       bed effect = w * (check of the bed - mean of the checks)
+#       w = var(bed) / ( var(bed) + var(plot error) )
+# with var(plot error) estimated, conservatively, by the variance of the test
+# plots within a bed -- conservative because that variance also contains the
+# genetic differences between the lines of the bed, so w is if anything too
+# small. w = 1 reproduces the usual raw subtraction, w = 0 means the checks
+# carry no usable bed signal. The weights are written to bed_adjustment.csv:
+# report them, because they say how much of the design the check could recover.
+bed_report <- list()
 adj <- do.call(rbind, lapply(split(plots, plots$Environment), function(d) {
+  e <- d$Environment[1]
   chk <- d[d$Genotype == check_name, ]
-  if (!nrow(chk)) {
-    warning("Check '", check_name, "' not found in ", d$Environment[1],
+  tst <- d[d$Genotype != check_name, ]
+  if (nrow(chk) < 3 || length(unique(chk$Bed)) < 3) {
+    warning("Check '", check_name, "' is present in fewer than three beds in ", e,
             "; no bed adjustment applied.")
     d$rAUDPC_adj <- d$rAUDPC
+    bed_report[[e]] <<- data.frame(Environment = e, n_check_plots = nrow(chk),
+                                   var_check = NA, var_within_bed = NA, weight = 0)
     return(d)
   }
   bed_mean   <- tapply(chk$rAUDPC, chk$Bed, mean, na.rm = TRUE)
-  grand_mean <- mean(chk$rAUDPC, na.rm = TRUE)
-  bed_eff    <- bed_mean - grand_mean
+  n_per_bed  <- tapply(chk$rAUDPC, chk$Bed, function(x) sum(is.finite(x)))
+  grand_mean <- mean(bed_mean, na.rm = TRUE)
+
+  var_check <- stats::var(bed_mean, na.rm = TRUE)
+  within <- tapply(tst$rAUDPC, tst$Bed, stats::var)
+  var_err <- mean(within, na.rm = TRUE) / mean(n_per_bed, na.rm = TRUE)
+  var_bed <- max(0, var_check - var_err)
+  w <- if (var_bed + var_err > 0) var_bed / (var_bed + var_err) else 0
+
+  bed_eff <- w * (bed_mean - grand_mean)
   d$rAUDPC_adj <- d$rAUDPC - ifelse(is.na(bed_eff[as.character(d$Bed)]), 0,
                                     bed_eff[as.character(d$Bed)])
+  bed_report[[e]] <<- data.frame(Environment = e, n_check_plots = nrow(chk),
+                                 var_check = var_check, var_within_bed = var_err,
+                                 weight = w)
   d
 }))
+bed_report <- do.call(rbind, bed_report)
+print(bed_report, row.names = FALSE)
+write.csv(bed_report, file.path(out_dir, "bed_adjustment.csv"), row.names = FALSE)
 
 # ---- 3. Regression on days to heading ----------------------------------------
 # rAUDPC and days to heading are negatively correlated, so late lines can look

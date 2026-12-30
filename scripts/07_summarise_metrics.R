@@ -37,7 +37,8 @@ metric_cols <- intersect(c("PCC_pooled", "RMSE_pooled", "NDCG_pooled", "Bias_poo
 se <- function(x) stats::sd(x, na.rm = TRUE) / sqrt(sum(is.finite(x)))
 key <- c("scenario", "density", "scheme", "model")
 
-summ <- do.call(rbind, lapply(split(m, interaction(m[key], drop = TRUE)), function(d) {
+group_key <- do.call(paste, c(m[key], sep = "\r"))   # NA-proof grouping
+summ <- do.call(rbind, lapply(split(m, group_key), function(d) {
   out <- d[1, key]
   out$n_rep <- nrow(d)
   for (cc in metric_cols) {
@@ -55,8 +56,7 @@ tests_models <- list()
 for (s in unique(m$scenario)) for (sch in unique(m$scheme)) {
   dens <- unique(m$density[m$scenario == s])
   for (dd in dens) {
-    d <- m[m$scenario == s & m$scheme == sch &
-             (if (is.na(dd)) is.na(m$density) else m$density %in% dd), ]
+    d <- m[m$scenario == s & m$scheme == sch & m$density %in% dd, ]
     if (length(unique(d$model)) < 2) next
     d$model <- factor(d$model)
     fit <- stats::aov(PCC_pooled ~ model, data = d)
@@ -145,7 +145,7 @@ for (sch in unique(summ$scheme)) {
   d <- summ[summ$scheme == sch, ]
   b <- d[which.max(d$PCC_pooled_mean), ]
   cat(sprintf("  %s: scenario %s, density %s, model %s, PCC = %.3f (SE %.3f)\n",
-              sch, b$scenario, ifelse(is.na(b$density), "all", b$density), b$model,
+              sch, b$scenario, b$density, b$model,
               b$PCC_pooled_mean, b$PCC_pooled_se))
 }
 cat("\nSummaries written to", cfg$results_dir, "\n")

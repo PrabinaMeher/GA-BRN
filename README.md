@@ -94,20 +94,29 @@ ranking would already achieve; quote the two together.
 
 Every metric is reported both pooled over the masked records and computed within
 each environment and then averaged. Pooling lets the differences between
-environment means contribute to the correlation, so the within-environment
-figure is the more conservative one.
+environment means contribute to the correlation, and the gap is not small: in
+the bundled example a model that knows nothing but the environment means scores
+a pooled PCC near 0.3 and a within-environment PCC near 0. Quote the
+within-environment figure when the question is whether the model separates
+lines, and say which of the two a reported number is.
 
 ## 5. Input files
 
-Three tab-separated files; `data/example/` holds a small simulated set in
-exactly this format.
+Three tab-separated files. `data/README.md` is the full data dictionary;
+`data/example/` holds a hypothetical data set in exactly this format.
 
-**Phenotypes** (`Pheno_rAUDPC_BLUEs.txt`) — one record per line per environment:
+**Phenotypes** (`Pheno_rAUDPC_BLUEs.txt`) — **adjusted relative AUDPC**, one
+value per line per environment. Adjusted means: double-digit Saari-Prescott
+scores converted to severity, integrated over the scoring window by the
+trapezoidal rule, divided by the maximum attainable area so that windows of
+different length are comparable, corrected for the bed of the augmented design
+through the repeated check, and freed of the part that days to heading
+explains. The values are bounded between 0 and 1 and **low means resistant**.
 
 ```
-Genotype   Environment   rAUDPC
-GID8753284 E1            0.3407
-GID8753284 E2            0.4123
+Genotype    Environment   rAUDPC
+GID000001   E1            0.3301
+GID000001   E2            0.4120
 ```
 
 **Genotypes** (`Genotype_matched_cleaned.txt`) — lines in rows, markers in
@@ -125,12 +134,11 @@ SNP          Chromosome  Position
 1A_1158042   1A          1158042
 ```
 
-If you start from plot-level disease scores instead,
-`scripts/01_compute_blues.R` takes repeated double-digit Saari-Prescott
-severities and produces the phenotype file: trapezoidal AUDPC, division by the
-maximum attainable area, adjustment for bed through the repeated check of the
-augmented design, and regression on days to heading to remove escape through
-late heading. Its header documents the columns it expects.
+If you hold plot-level scores rather than the adjusted phenotype,
+`scripts/01_compute_blues.R` performs every step above and writes the phenotype
+file, together with the bed-adjustment weights, the days-to-heading regression
+and the entry-mean heritability. The bundled example is built that way, so the
+chain from field score to model input is itself part of what can be rerun.
 
 ## 6. Running it
 
@@ -141,7 +149,7 @@ Rscript tests/test_metrics.R                       # metric definitions
 Rscript tests/test_kernels.R                       # fast and direct kernels agree
 Rscript tests/test_no_leakage.R                    # the scan never sees the test records
 
-Rscript data/example/make_example_data.R           # build the bundled test data
+Rscript data/example/make_example_data.R           # build the hypothetical test data
 Rscript run_all.R config/config_example.R          # whole pipeline, a few minutes
 
 Rscript run_all.R                                  # the published analysis

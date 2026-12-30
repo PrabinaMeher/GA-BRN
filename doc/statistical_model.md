@@ -11,8 +11,19 @@ the disease progress curve is the trapezoidal integral over the scoring window,
 and the relative AUDPC divides it by the area a plot at 100 % severity
 throughout the same window would reach, which makes windows of different length
 comparable. In the augmented design the test lines are unreplicated, so the bed
-effect is estimated from the repeated check, present in every bed, and
-subtracted. Finally rAUDPC is regressed on days to heading within each
+effect has to be carried by the repeated check, present in every bed. The check
+value of a bed is the bed effect plus the plot error of that single check plot,
+and the two cannot be separated when the check appears once per bed, so what is
+subtracted is a shrunk estimate
+
+    bed effect = w (check of the bed - mean of the checks),
+    w = var(bed) / ( var(bed) + var(plot error) )
+
+with var(plot error) bounded above by the variance of the test plots within a
+bed. When the checks carry no usable bed signal, w falls to zero and nothing is
+subtracted, which is the right answer: subtracting a raw check deviation would
+then add the check's plot error to every line in the bed. The weights are
+written to `bed_adjustment.csv` and belong in the Methods. Finally rAUDPC is regressed on days to heading within each
 environment and the residual, recentred on the environment mean, is kept: late
 lines can otherwise look resistant through escape rather than resistance. The
 correlation between rAUDPC and days to heading in this material was weak

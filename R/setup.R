@@ -79,18 +79,16 @@ run_scenario_subset <- function(dat, cfg, scenario, reps, overwrite = FALSE) {
   f_preds   <- file.path(out_dir, sprintf("predictions_scenario_%s.csv", scenario))
   f_markers <- file.path(out_dir, sprintf("markers_scenario_%s.csv", scenario))
   if (overwrite) unlink(c(f_metrics, f_preds, f_markers))
-  densities <- if (scenario == "I") NA_integer_ else cfg$densities
+  densities <- if (scenario == "I") ncol(dat$M) else cfg$densities
   for (scheme in cfg$schemes) for (density in densities) for (rep_id in reps) {
-    res <- run_replicate(dat, cfg_sub, scenario = scenario,
-                         density = if (is.na(density)) ncol(dat$M) else density,
+    res <- run_replicate(dat, cfg_sub, scenario = scenario, density = density,
                          rep_id = rep_id, scheme = scheme)
-    if (is.na(density)) res$metrics$density <- NA
     append_csv(res$metrics, f_metrics)
     if (!is.null(res$predictions)) append_csv(res$predictions, f_preds)
     if (isTRUE(cfg$save_markers) && !is.null(res$markers))
       append_csv(res$markers, f_markers)
     message(sprintf("scenario %s | %s | density %s | rep %d", scenario, scheme,
-                    ifelse(is.na(density), "all", density), rep_id))
+                    density, rep_id))
   }
   invisible(f_metrics)
 }

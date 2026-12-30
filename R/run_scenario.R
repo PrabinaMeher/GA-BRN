@@ -150,28 +150,28 @@ run_scenario <- function(dat, cfg, scenario, out_dir = cfg$results_dir,
   if (overwrite) unlink(c(f_metrics, f_preds, f_markers))
 
   done <- if (file.exists(f_metrics)) utils::read.csv(f_metrics) else NULL
-  densities <- if (scenario == "I") NA_integer_ else cfg$densities
+  # Scenario I uses every quality-controlled marker, so its "density" is that
+  # count: a real number rather than NA, which keeps it in every summary.
+  densities <- if (scenario == "I") ncol(dat$M) else cfg$densities
 
   for (scheme in cfg$schemes) {
     for (density in densities) {
       for (rep_id in seq_len(cfg$n_rep)) {
         if (!is.null(done) && nrow(done) &&
             any(done$scheme == scheme & done$rep == rep_id &
-                (if (is.na(density)) is.na(done$density) else done$density %in% density))) {
+                done$density %in% density)) {
           next
         }
         t0 <- Sys.time()
-        res <- run_replicate(dat, cfg, scenario = scenario,
-                             density = if (is.na(density)) ncol(dat$M) else density,
+        res <- run_replicate(dat, cfg, scenario = scenario, density = density,
                              rep_id = rep_id, scheme = scheme)
-        if (is.na(density)) res$metrics$density <- NA
         append_csv(res$metrics, f_metrics)
         if (!is.null(res$predictions)) append_csv(res$predictions, f_preds)
         if (isTRUE(cfg$save_markers) && !is.null(res$markers))
           append_csv(res$markers, f_markers)
         message(sprintf("[%s] scenario %s | %s | density %s | rep %d/%d | %.1f s",
                         format(Sys.time(), "%H:%M:%S"), scenario, scheme,
-                        ifelse(is.na(density), "all", density), rep_id, cfg$n_rep,
+                        density, rep_id, cfg$n_rep,
                         as.numeric(difftime(Sys.time(), t0, units = "secs"))))
       }
     }
