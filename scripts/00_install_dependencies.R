@@ -11,9 +11,8 @@ required <- c(
   "data.table"    # fast reading of the genotype matrix
 )
 optional <- c(
-  "ggplot2", "dplyr", "tidyr", "patchwork",  # figures
-  "emmeans",                                  # stage-one BLUEs with a check
-  "lme4", "multcompView"                      # heritability, compact letters
+  "lme4",          # entry-mean heritability in scripts/01_compute_blues.R
+  "multcompView"   # compact letters beside the Tukey tests
 )
 
 install_if_absent <- function(pkgs) {

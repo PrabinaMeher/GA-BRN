@@ -3,7 +3,6 @@
 #
 # Record-level kernels, with Z_g the lines incidence matrix and Z_e the
 # environments incidence matrix:
-#   K_Line = Z_g Z_g'                   lines, independent of the markers
 #   K_G    = Z_g G Z_g'                 additive genomic
 #   K_E    = Z_e Z_e'                   environments
 #   K_GE   = K_G o K_E                  additive x environment (reaction norm)
@@ -31,7 +30,7 @@ eigen_kernel <- function(K, tol = 1e-8) {
 #'   of levels(Y$Genotype)
 #' @return list of eigen structures (V, d) ready for BGLR's RKHS model
 build_kernels <- function(Y, G, fast = TRUE, ridge = 1e-6, tol = 1e-8,
-                          need = c("Line", "Add", "GE", "GG")) {
+                          need = c("Add", "GE", "GG")) {
   genos <- levels(Y$Genotype)
   envs  <- levels(Y$Environment)
   stopifnot(identical(rownames(G), genos))
@@ -65,10 +64,6 @@ build_kernels <- function(Y, G, fast = TRUE, ridge = 1e-6, tol = 1e-8,
       }
       U
     }
-    if ("Line" %in% need) {
-      e <- eigen_kernel(diag(1, length(genos)), tol)
-      out$Line <- list(V = expand_block(e$V), d = r * e$d)
-    }
     eG <- eigen_kernel(G, tol)
     if ("Add" %in% need) out$Add <- list(V = expand_block(eG$V), d = r * eG$d)
     if ("GE" %in% need)  out$GE  <- list(V = block_diag(eG$V), d = rep(eG$d, r))
@@ -80,7 +75,6 @@ build_kernels <- function(Y, G, fast = TRUE, ridge = 1e-6, tol = 1e-8,
     ZG <- stats::model.matrix(~ Y$Genotype - 1)
     ZE <- stats::model.matrix(~ Y$Environment - 1)
     KG <- add_ridge(ZG %*% G %*% t(ZG), ridge)
-    if ("Line" %in% need) out$Line <- eigen_kernel(add_ridge(tcrossprod(ZG), ridge), tol)
     if ("Add"  %in% need) out$Add  <- eigen_kernel(KG, tol)
     if ("GE"   %in% need) out$GE   <- eigen_kernel(add_ridge(KG * tcrossprod(ZE), ridge), tol)
     if ("GG"   %in% need) out$GG   <- eigen_kernel(add_ridge(ZG %*% (G * G) %*% t(ZG), ridge), tol)
@@ -89,9 +83,8 @@ build_kernels <- function(Y, G, fast = TRUE, ridge = 1e-6, tol = 1e-8,
   out
 }
 
-#' Linear predictors (BGLR ETA lists) for the four nested models
+#' Linear predictors (BGLR ETA lists) for the three nested models
 #'
-#' Line : environments + a line effect that ignores the markers (baseline)
 #' M1   : environments + additive genomic (main effects)
 #' M2   : M1 + additive x environment
 #' M3   : M2 + additive x additive
@@ -103,7 +96,6 @@ make_eta <- function(kern, X_fixed = NULL) {
   if (!is.null(X_fixed)) base$SigSNP <- list(X = X_fixed, model = "FIXED")
   rk <- function(k) list(V = kern[[k]]$V, d = kern[[k]]$d, model = "RKHS")
   list(
-    Line = c(base, list(Line = rk("Line"))),
     M1   = c(base, list(Add = rk("Add"))),
     M2   = c(base, list(Add = rk("Add"), GE = rk("GE"))),
     M3   = c(base, list(Add = rk("Add"), GE = rk("GE"), GG = rk("GG")))

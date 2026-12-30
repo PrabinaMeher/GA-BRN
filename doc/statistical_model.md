@@ -55,8 +55,8 @@ environments, and `G` a VanRaden additive genomic relationship matrix:
 `o` is the Hadamard product. Environments are fixed. The term in brackets is
 present only in Scenario II, where the peak markers receive unshrunk fixed
 effects. Each kernel is fitted as an RKHS term in BGLR with a scaled inverse
-chi-square prior on its variance; the four models of the paper add the terms in
-the order `a`, `aE`, `aa`.
+chi-square prior on its variance; the three models of the paper add the terms in
+the order `a` (M1), `aE` (M2), `aa` (M3).
 
 The `K_GE` kernel is the reaction norm: because it is the Hadamard product of
 the genomic kernel with the environment-identity kernel, it is block diagonal by

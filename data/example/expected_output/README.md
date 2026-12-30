@@ -7,11 +7,8 @@ Rscript data/example/make_example_data.R      # raw field scores, then stage one
 Rscript run_all.R config/config_example.R     # QC, GWAS, the three scenarios
 ```
 
-on R 4.5.3 with BGLR 1.1.4, in about five minutes on one core.
-
-Use these files to check that a fresh installation behaves sensibly, not to
-check equality digit by digit: the Gibbs sampler is seeded inside BGLR, so the
-numbers move a little between runs and between package versions.
+on R 4.5.3 with BGLR 1.1.4, in about four minutes on one core. Everything is
+csv; the pipeline draws no figures.
 
 ## What stage one should produce
 
@@ -28,19 +25,22 @@ the ceiling for that is the square root of the heritability, not one.
 
 Two things hold on any machine, because they are properties of the design
 rather than of the sampler. Both are read from the **within-environment**
-columns (`PCC_withinEnv_mean`):
+columns (`PCC_withinEnv_mean`), not the pooled ones:
 
-* In Scenarios I and III under CV1 the `Line` model has a within-environment
-  predictive ability of about zero. It carries no marker information and the
-  test lines were never observed, so it cannot tell them apart. A clearly
-  non-zero value there means the partition is leaking.
-* In Scenario II under CV1 the `Line` model does better, because the peak
-  markers enter it as fixed effects. That difference is the cleanest signal
-  that the fixed-effect block is wired up correctly.
+* Under CV1, Scenario III at a low marker density beats Scenario I with the
+  same model. The relationship matrix has been enriched for markers the scan
+  associated with the trait, and the test lines took no part in that scan, so
+  the difference is a real one.
+* Scenario II differs from Scenario III only by moving the ten peak markers out
+  of the relationship matrix and into unshrunk fixed effects, and the gap
+  between them is small. `gain_decomposition.csv` is where that is quantified.
 
-Note the contrast with `PCC_pooled_mean`, which is around 0.3 for the same
-model. Pooling the three environments lets a model that predicts nothing but
-the environment means score well, because the environments differ in mean
-disease pressure. That is why both columns are reported, and why the
-within-environment figure is the one to quote when the question is whether the
-model separates lines.
+Compare `PCC_pooled_mean` with `PCC_withinEnv_mean` in `metrics_summary.csv`
+before quoting either. The pooled value is markedly larger, because the three
+environments differ in mean disease pressure and predicting those means alone
+already correlates with the data. The within-environment value is the one that
+says whether the model separates lines.
+
+Treat these files as a sanity check, not as a fixture: the Gibbs sampler is
+seeded inside BGLR, so the numbers move a little between runs and between
+package versions.

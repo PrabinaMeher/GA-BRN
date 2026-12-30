@@ -6,7 +6,7 @@ curve (rAUDPC) in three environments.
 
 The repository implements the three ways of carrying genome-wide association
 output into a Bayesian reaction norm model that the study compares, together
-with the cross-validation, the metrics, the significance tests and the figures.
+with the cross-validation, the metrics and the significance tests.
 It is written so that the whole analysis can be reproduced from the three input
 files with one command, and so that the framework can be applied to another
 trait or crop by editing one configuration file.
@@ -41,15 +41,14 @@ Scenario II rather than as an afterthought.
 
 ## 2. Models
 
-Each scenario is fitted with the same four nested linear predictors
+Each scenario is fitted with the same three nested linear predictors
 (Jarquín *et al.* 2014, *Theor Appl Genet* 127:595-607), using BGLR
 (Pérez & de los Campos 2014, *Genetics* 198:483-495):
 
 ```
-Line : y = Env + line effect (markers ignored)                        baseline
-M1   : y = Env + K_G                                                  main effects
-M2   : y = Env + K_G + K_GE                                           + additive x environment
-M3   : y = Env + K_G + K_GE + K_GG                                    + additive x additive
+M1 : y = Env + K_G                                                  main effects
+M2 : y = Env + K_G + K_GE                                           + additive x environment
+M3 : y = Env + K_G + K_GE + K_GG                                    + additive x additive
 ```
 
 with record-level kernels `K_G = Z_g G Z_g'`, `K_GE = K_G ∘ Z_e Z_e'` and
@@ -94,11 +93,11 @@ ranking would already achieve; quote the two together.
 
 Every metric is reported both pooled over the masked records and computed within
 each environment and then averaged. Pooling lets the differences between
-environment means contribute to the correlation, and the gap is not small: in
-the bundled example a model that knows nothing but the environment means scores
-a pooled PCC near 0.3 and a within-environment PCC near 0. Quote the
-within-environment figure when the question is whether the model separates
-lines, and say which of the two a reported number is.
+environment means contribute to the correlation, and the gap is not small: in the bundled example the same
+model can show a pooled PCC near 0.4 and a within-environment PCC near 0.2,
+because predicting the three environment means alone already correlates with
+the data. Quote the within-environment value when the question is whether the
+model separates lines, and say which of the two a reported number is.
 
 ## 5. Input files
 
@@ -158,19 +157,37 @@ Rscript run_all.R                                  # the published analysis
 Or step by step, each script taking the configuration file as its only argument:
 
 ```
-scripts/02_qc_and_structure.R   marker filtering cascade, MAF, kinship, PCA
-scripts/03_gwas_full_data.R     descriptive Manhattan and Q-Q plots (not used for prediction)
+scripts/02_qc_and_structure.R   marker filtering cascade, MAF, kinship, PCA, as csv
+scripts/03_gwas_full_data.R     descriptive scan over the whole panel (not used for prediction)
 scripts/04_run_scenario_I.R     Scenario I
 scripts/05_run_scenario_II.R    Scenario II, all marker densities
 scripts/06_run_scenario_III.R   Scenario III, all marker densities
 scripts/07_summarise_metrics.R  means, SE, Tukey HSD, paired t-tests, gain decomposition
-scripts/08_figures.R            figures
 ```
 
 Results are appended to `results/metrics_scenario_*.csv` after every replicate,
 so an interrupted run resumes where it stopped: replicates already in the file
 are skipped. Set `cfg$n_cores > 1` to spread the replicates over cores on
 Linux or macOS.
+
+Everything the pipeline produces is a csv file; it draws no figures. The files
+are:
+
+| File | One row per |
+|---|---|
+| `metrics_scenario_{I,II,III}.csv` | scenario x density x scheme x model x replicate, with every metric |
+| `predictions_scenario_{I,II,III}.csv` | masked record, with its observed and predicted rAUDPC |
+| `markers_scenario_{II,III}.csv` | marker chosen in a replicate, peak markers and the head of the ranking |
+| `metrics_summary.csv` | cell, with the mean and standard error over replicates |
+| `tests_models.csv` | Tukey HSD comparison between models, with compact letters |
+| `tests_scenarios_paired.csv` | paired t-test between two scenarios |
+| `gain_decomposition.csv` | scheme x model x density, splitting the Scenario I to II gain |
+| `marker_qc_cascade.csv`, `marker_maf.csv`, `kinship_*.csv` | the quality-control record |
+| `GWAS_*.csv` | the descriptive scan over the whole panel |
+
+`predictions_scenario_*.csv` is the file to plot from: it holds the observed and
+predicted values of every masked record, so any figure the manuscript needs can
+be drawn from it in whatever style the journal asks for.
 
 ## 7. Configuration
 
@@ -182,7 +199,7 @@ cfg$top_k        <- 10                              # peak markers taken as the 
 cfg$gwas_backend <- "blink"                         # "blink" | "glm_pc" | "none"
 cfg$n_rep        <- 100
 cfg$schemes      <- c("CV1", "CV2")
-cfg$models       <- c("Line", "M1", "M2", "M3")
+cfg$models       <- c("M1", "M2", "M3")
 cfg$nIter        <- 12000; cfg$burnIn <- 2000
 ```
 
@@ -214,8 +231,8 @@ replicate. `tests/test_kernels.R` checks the shortcut against the direct
 construction; `cfg$fast_eigen <- FALSE` disables it.
 
 As an order of magnitude, with 1,273 lines, three environments, 100 replicates,
-five densities, four models and both schemes, Scenarios II and III each need
-8,000 model fits. Budget days rather than hours on one core, and use
+five densities, three models and both schemes, Scenarios II and III each need
+6,000 model fits. Budget days rather than hours on one core, and use
 `cfg$n_cores`.
 
 ## 9. What the repository contains
@@ -231,8 +248,8 @@ R/              utils_io.R        reading, checking, aligning the input files
                 setup.R           configuration, data loading, parallel driver
 config/         config_default.R  the published analysis
                 config_example.R  the bundled example
-scripts/        00-08             install, BLUEs, QC, GWAS, the three scenarios,
-                                  summaries, figures
+scripts/        00-07             install, BLUEs, QC, GWAS, the three scenarios,
+                                  summaries
 tests/          three checks that run in seconds
 data/example/   simulated data in the required format, and its generator
 doc/            notes on the statistical model

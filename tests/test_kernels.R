@@ -22,7 +22,7 @@ fast   <- build_kernels(Y, G, fast = TRUE)
 direct <- build_kernels(Y, G, fast = FALSE, ridge = 0)
 
 recon <- function(k) k$V %*% diag(k$d, length(k$d), length(k$d)) %*% t(k$V)
-for (nm in c("Line", "Add", "GE", "GG")) {
+for (nm in c("Add", "GE", "GG")) {
   d <- max(abs(recon(fast[[nm]]) - recon(direct[[nm]])))
   ok(d < 1e-8, sprintf("kernel %s: fast and direct agree (max |diff| = %.2e)", nm, d))
   ok(max(abs(crossprod(fast[[nm]]$V) - diag(ncol(fast[[nm]]$V)))) < 1e-8,

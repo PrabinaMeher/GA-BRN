@@ -76,7 +76,7 @@ run_replicate <- function(dat, cfg, scenario, density, rep_id, scheme) {
   G <- grm(M[, sel$grm_snps, drop = FALSE], use_rrblup = cfg$use_rrblup)
   G <- G[levels(Y$Genotype), levels(Y$Genotype)]
   need <- unique(unlist(lapply(cfg$models, function(m)
-    switch(m, Line = "Line", M1 = "Add", M2 = c("Add", "GE"), M3 = c("Add", "GE", "GG")))))
+    switch(m, M1 = "Add", M2 = c("Add", "GE"), M3 = c("Add", "GE", "GG")))))
   kern <- build_kernels(Y, G, fast = cfg$fast_eigen && dat$balanced,
                         ridge = cfg$ridge, need = need)
 

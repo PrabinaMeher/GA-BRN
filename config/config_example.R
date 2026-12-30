@@ -18,7 +18,6 @@ cfg$densities    <- c(200, 500)
 cfg$nIter        <- 2000
 cfg$burnIn       <- 500
 cfg$thin         <- 5
-cfg$models       <- c("Line", "M1", "M2", "M3")
+cfg$models       <- c("M1", "M2", "M3")
 
 cfg$results_dir  <- "results/example"
-cfg$figures_dir  <- "figures/example"

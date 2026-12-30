@@ -37,7 +37,8 @@ cfg <- list(
   densities = c(500, 1000, 2000, 3000, 5000),
 
   # ---- models -------------------------------------------------------------
-  models = c("Line", "M1", "M2", "M3"),
+  # M1 main effects, M2 + additive x environment, M3 + additive x additive
+  models = c("M1", "M2", "M3"),
 
   # ---- Gibbs sampler ------------------------------------------------------
   nIter  = 12000,   # the published runs used 1000 with a burn-in of 100, which
@@ -56,7 +57,6 @@ cfg <- list(
 
   # ---- output -------------------------------------------------------------
   results_dir      = "results",
-  figures_dir      = "figures",
   save_predictions = TRUE,
   save_markers     = TRUE
 )

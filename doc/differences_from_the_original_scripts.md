@@ -45,14 +45,15 @@ the NDCG floor explicit. Metrics are reported pooled and within environment.
 
 **Original.** `set.seed(j)` was called in each script, which does make the
 partitions comparable, but nothing recorded or tested that. Scenario III also
-used a different set of linear predictors from Scenarios I and II (no `Line`
-baseline, and the models renumbered), so `ETA_2` did not mean the same model in
-all three scripts.
+used a different set of linear predictors from Scenarios I and II: those two
+scripts began with a marker-free line effect as `ETA_1`, so `ETA_2` meant the
+main-effects model there and the additive-by-environment model in Scenario III.
 
 **Here.** `R/utils_cv.R` builds the partition from the replicate number alone,
-and the four linear predictors carry the same names (`Line`, `M1`, `M2`, `M3`)
-in every scenario, so a row of `metrics_summary.csv` is unambiguous and the
-paired *t*-test in step 07 is valid.
+and the three linear predictors carry the same names (`M1`, `M2`, `M3`) in
+every scenario, so a row of `metrics_summary.csv` is unambiguous and the paired
+*t*-test in step 07 is valid. The marker-free line effect is not fitted: the
+three reported models are the ones the study compares.
 
 ## 4. Marker quality control is part of the pipeline
 
@@ -87,8 +88,7 @@ construction, and `cfg$fast_eigen <- FALSE` turns it off.
 ## 7. Things that were kept unchanged on purpose
 
 * VanRaden relationship matrices through `rrBLUP::A.mat` with mean imputation.
-* Environments fitted as fixed effects; the `Line` kernel as the marker-free
-  baseline.
+* Environments fitted as fixed effects.
 * The Hadamard-product definitions of the additive-by-environment and
   additive-by-additive kernels.
 * Ten peak markers as the GWAS output, and the 500/1,000/2,000/3,000/5,000
@@ -97,6 +97,11 @@ construction, and `cfg$fast_eigen <- FALSE` turns it off.
 * `set.seed(j)` for replicate *j*.
 
 ## 8. Not included
+
+No figures. Every step writes csv files only, so the manuscript figures can be
+drawn in whatever style the journal asks for, from
+`predictions_scenario_*.csv` and `metrics_summary.csv`.
+
 
 The interaction matrices between the ten peak markers (`First_Order_
 Interactions.txt`, `Second_Order_Interactions.txt`, 45 pairwise and 120

@@ -10,8 +10,7 @@ steps <- c("scripts/02_qc_and_structure.R",
            "scripts/04_run_scenario_I.R",
            "scripts/05_run_scenario_II.R",
            "scripts/06_run_scenario_III.R",
-           "scripts/07_summarise_metrics.R",
-           "scripts/08_figures.R")
+           "scripts/07_summarise_metrics.R")
 for (s in steps) {
   cat("\n==============================================================\n")
   cat("==  ", s, "\n")
