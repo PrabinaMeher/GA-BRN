@@ -67,26 +67,14 @@ ndcg_random_baseline <- function(obs, k = 10, n_perm = 200, seed = 1L,
 
 #' All metrics for one test set
 #'
-#' Metrics are computed on the pooled test records and, in addition, within each
-#' environment and then averaged, because pooling across environments lets the
-#' between-environment mean difference inflate the correlation.
-evaluate <- function(obs, pred, env, k = 10, ndcg_baseline = TRUE) {
-  envs <- unique(env)
-  per_env <- lapply(envs, function(e) {
-    i <- env == e
-    data.frame(PCC = pcc(obs[i], pred[i]), RMSE = rmse(obs[i], pred[i]),
-               NDCG = ndcg_at_k(obs[i], pred[i], k), Bias = bias_slope(obs[i], pred[i]))
-  })
-  per_env <- do.call(rbind, per_env)
+#' Computed on the masked records of all environments together, which is the
+#' basis the study reports.
+evaluate <- function(obs, pred, env = NULL, k = 10, ndcg_baseline = TRUE) {
   out <- data.frame(
-    PCC_pooled  = pcc(obs, pred),
-    RMSE_pooled = rmse(obs, pred),
-    NDCG_pooled = ndcg_at_k(obs, pred, k),
-    Bias_pooled = bias_slope(obs, pred),
-    PCC_withinEnv  = mean(per_env$PCC, na.rm = TRUE),
-    RMSE_withinEnv = mean(per_env$RMSE, na.rm = TRUE),
-    NDCG_withinEnv = mean(per_env$NDCG, na.rm = TRUE),
-    Bias_withinEnv = mean(per_env$Bias, na.rm = TRUE)
+    PCC  = pcc(obs, pred),
+    RMSE = rmse(obs, pred),
+    NDCG = ndcg_at_k(obs, pred, k),
+    Bias = bias_slope(obs, pred)
   )
   if (ndcg_baseline) out$NDCG_random <- ndcg_random_baseline(obs, k = k)
   out

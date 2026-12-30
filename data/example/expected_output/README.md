@@ -24,8 +24,8 @@ the ceiling for that is the square root of the heritability, not one.
 ## What the prediction step should show
 
 Two things hold on any machine, because they are properties of the design
-rather than of the sampler. Both are read from the **within-environment**
-columns (`PCC_withinEnv_mean`), not the pooled ones:
+rather than of the sampler, and both are read from `PCC_mean` in
+`metrics_summary.csv`:
 
 * Under CV1, Scenario III at a low marker density beats Scenario I with the
   same model. The relationship matrix has been enriched for markers the scan
@@ -33,13 +33,8 @@ columns (`PCC_withinEnv_mean`), not the pooled ones:
   the difference is a real one.
 * Scenario II differs from Scenario III only by moving the ten peak markers out
   of the relationship matrix and into unshrunk fixed effects, and the gap
-  between them is small. `gain_decomposition.csv` is where that is quantified.
-
-Compare `PCC_pooled_mean` with `PCC_withinEnv_mean` in `metrics_summary.csv`
-before quoting either. The pooled value is markedly larger, because the three
-environments differ in mean disease pressure and predicting those means alone
-already correlates with the data. The within-environment value is the one that
-says whether the model separates lines.
+  between them is small. `gain_decomposition.csv` is where that is quantified,
+  and `tests_scenarios_paired.csv` gives the paired t-test behind it.
 
 Treat these files as a sanity check, not as a fixture: the Gibbs sampler is
 seeded inside BGLR, so the numbers move a little between runs and between

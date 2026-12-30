@@ -39,7 +39,8 @@ the scripts.
 **Here.** `R/utils_metrics.R` defines PCC, RMSE, NDCG@k and the bias slope in
 one place, states that the gain is `1 - rAUDPC` and that candidates are ranked
 by ascending predicted rAUDPC, and adds the random-ranking baseline that makes
-the NDCG floor explicit. Metrics are reported pooled and within environment.
+the NDCG floor explicit. Every metric is computed on the masked records of all
+environments together, as in the paper.
 
 ## 3. The partitions are shared across scenarios
 

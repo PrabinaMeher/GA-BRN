@@ -91,13 +91,11 @@ resistance score `1 − rAUDPC` as the relevance (gain). That bounded gain gives
 NDCG a high floor, so `ndcg_random_baseline()` reports the NDCG a random
 ranking would already achieve; quote the two together.
 
-Every metric is reported both pooled over the masked records and computed within
-each environment and then averaged. Pooling lets the differences between
-environment means contribute to the correlation, and the gap is not small: in the bundled example the same
-model can show a pooled PCC near 0.4 and a within-environment PCC near 0.2,
-because predicting the three environment means alone already correlates with
-the data. Quote the within-environment value when the question is whether the
-model separates lines, and say which of the two a reported number is.
+Every metric is computed on the masked records of all three environments
+together, which is the basis the study reports. Note when writing it up that a
+correlation taken across environments is helped by the differences between
+environment means, so it is not the same quantity as a correlation within one
+environment; say which one a reported number is.
 
 ## 5. Input files
 

@@ -30,9 +30,7 @@ m <- do.call(rbind, lapply(files, utils::read.csv, stringsAsFactors = FALSE))
 m <- unique(m)
 message("Read ", nrow(m), " rows from ", length(files), " file(s).")
 
-metric_cols <- intersect(c("PCC_pooled", "RMSE_pooled", "NDCG_pooled", "Bias_pooled",
-                           "PCC_withinEnv", "RMSE_withinEnv", "NDCG_withinEnv",
-                           "NDCG_random"), names(m))
+metric_cols <- intersect(c("PCC", "RMSE", "NDCG", "Bias", "NDCG_random"), names(m))
 
 se <- function(x) stats::sd(x, na.rm = TRUE) / sqrt(sum(is.finite(x)))
 key <- c("scenario", "density", "scheme", "model")
@@ -59,7 +57,7 @@ for (s in unique(m$scenario)) for (sch in unique(m$scheme)) {
     d <- m[m$scenario == s & m$scheme == sch & m$density %in% dd, ]
     if (length(unique(d$model)) < 2) next
     d$model <- factor(d$model)
-    fit <- stats::aov(PCC_pooled ~ model, data = d)
+    fit <- stats::aov(PCC ~ model, data = d)
     tk <- stats::TukeyHSD(fit)$model
     letters_ <- NA_character_
     if (requireNamespace("multcompView", quietly = TRUE)) {
@@ -90,8 +88,8 @@ pair_up <- function(a, b, sch, model, dd) {
   if (!nrow(da) || !nrow(db)) return(NULL)
   reps <- intersect(da$rep, db$rep)
   if (length(reps) < 3) return(NULL)
-  x <- da$PCC_pooled[match(reps, da$rep)]
-  y <- db$PCC_pooled[match(reps, db$rep)]
+  x <- da$PCC[match(reps, da$rep)]
+  y <- db$PCC[match(reps, db$rep)]
   tt <- stats::t.test(y, x, paired = TRUE)
   data.frame(scheme = sch, model = model, density = dd,
              from = a, to = b, n_rep = length(reps),
@@ -140,12 +138,12 @@ if (!is.null(paired)) {
                      row.names = FALSE)
 }
 
-cat("\nBest cell per scheme (pooled PCC):\n")
+cat("\nBest cell per scheme (PCC):\n")
 for (sch in unique(summ$scheme)) {
   d <- summ[summ$scheme == sch, ]
-  b <- d[which.max(d$PCC_pooled_mean), ]
+  b <- d[which.max(d$PCC_mean), ]
   cat(sprintf("  %s: scenario %s, density %s, model %s, PCC = %.3f (SE %.3f)\n",
               sch, b$scenario, b$density, b$model,
-              b$PCC_pooled_mean, b$PCC_pooled_se))
+              b$PCC_mean, b$PCC_se))
 }
 cat("\nSummaries written to", cfg$results_dir, "\n")
