@@ -267,14 +267,8 @@ doc/            notes on the statistical model
 * Report the Scenario I → III → II decomposition rather than the total gain
   alone; the two components have different breeding implications.
 
-## 11. Data availability
 
-The genotype and phenotype files of the study are not redistributed in this
-repository. Place them in `data/` under the names in `config/config_default.R`,
-or point the configuration at wherever they live. `data/example/` is simulated
-and reproduces nothing but the file format and the run.
-
-## 12. Citing
+## 11. Citing
 
 See `CITATION.cff`. Please cite BGLR (Pérez & de los Campos 2014), GAPIT/BLINK
 (Huang *et al.* 2019, *GigaScience* 8:giy154; Wang & Zhang 2021,
